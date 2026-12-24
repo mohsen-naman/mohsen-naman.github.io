@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Mohsen Naman"><meta name="description" content="Hands-free transfer of Falcon tubes, media bottles and cryovials by a robot arm: every item placed, checked and logged. Validated in simulation, built for deployment."><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png"><title>Automated Labware Transfer</title>
+<link rel="canonical" href="https://mohsen-naman.github.io/automated-labware-transfer/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://mohsen-naman.github.io/automated-labware-transfer/"><meta property="og:title" content="Automated Labware Transfer"><meta property="og:description" content="Hands-free transfer of Falcon tubes, media bottles and cryovials by a robot arm: every item placed, checked and logged. Validated in simulation, built for deployment."><meta property="og:image" content="https://mohsen-naman.github.io/automated-labware-transfer/assets/preview_1200x630.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A robot arm on a lab bench with racks of cryovials and plates of media bottles, in simulation"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<style>
+.clips{margin-top:30px}
+.clips h3{margin:0 0 4px;font-size:20px;line-height:1.3}
+.clips .clips-lead{margin:0 0 12px;font-size:14.5px;color:var(--text)}
+.clip-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 24px;margin-top:14px}
+@media (min-width:1100px){.clip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.clip{margin:0;min-width:0}
+.clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:#000;border:1px solid var(--line)}
+.clip figcaption{margin-top:8px;font-size:13.5px;line-height:1.5;color:var(--text)}
+.clip figcaption p{margin:0}
+.clip .clip-title{margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink)}
+.chooser{margin:2px 0 4px}
+.ch-tabs{display:flex;flex-wrap:wrap;gap:10px 6px}
+.ch-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ch-label{flex:0 0 100%;width:0;margin-right:-6px;white-space:nowrap;font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.ch-tabs [role="tab"]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 14px;font:650 14px/1.4 inherit;font-family:inherit;cursor:pointer}
+.ch-tabs [role="tab"]:hover{border-color:var(--blue);color:var(--ink)}
+.ch-tabs [role="tab"][aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.ch-tabs [role="tab"]:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.clips.chooser-on .clip-grid{grid-template-columns:minmax(0,1fr)}
+.clips.chooser-on .clip[hidden]{display:none}
+.clips.chooser-on .clip:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:10px}
+.clips.chooser-on .clip .clip-title{font-size:17px}
+.clips.chooser-on .clip figcaption{font-size:14.5px}
+.oc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:700px){.oc-cards{grid-template-columns:minmax(0,1fr)}}
+.oc{--oc:#b9452c;margin:0;padding:10px 14px 12px;border:1px solid var(--line);border-left:4px solid var(--oc);border-radius:10px;background:var(--card)}
+.oc-rec{--oc:#4f7d45}.oc-safe{--oc:#c98b16}
+body.dark .oc{--oc:#ec8a74}body.dark .oc-rec{--oc:#8fcf9c}body.dark .oc-safe{--oc:#e0a93e}
+.clip .oc p{margin:0}
+.oc-single{grid-template-columns:minmax(0,1fr)}
+.oc-line{font-size:14px;line-height:1.5;color:var(--text)}
+.oc-line strong{color:var(--ink)}
+/* A159 (owner): outcome labels in colour, label only; Made Safe keeps its amber mark */
+.oc-line:not(.oc-res) strong{color:#a12a2a}
+.oc-rec .oc-res strong{color:#44703b}
+body.dark .oc-line:not(.oc-res) strong{color:#ef8a8a}
+body.dark .oc-rec .oc-res strong{color:#8fcf9c}
+.oc-safe .oc-res strong{color:#8f5f00}
+body.dark .oc-safe .oc-res strong{color:#e0a93e}
+.clip .oc .oc-res{margin-top:4px}
+.clip .oc,body.dark .clip .oc{--oc:var(--blue)}
+.nums2 .strip.s4.s3even{grid-template-columns:repeat(3,minmax(0,1fr))}
+.diagram svg.sys-svg{max-width:1040px}
+.sys-svg rect.neutral,.sys-svg rect.evidence,.sys-svg rect.guard,.sys-svg rect.optional{stroke-width:1.3}
+.sys-svg rect.phys{fill:var(--a-neutral);stroke:var(--a-line);stroke-width:1.6}
+.sys-svg .title{font-size:14.5px}
+.sys-svg .detail{font-size:12px}
+.sys-svg .lab{font-size:11.5px;font-style:italic;fill:var(--a-muted)}
+@media (max-width:760px){.diagram .fig-body:has(.sys-svg){overflow-x:auto}.diagram svg.sys-svg{min-width:720px}}
+.ww-plain{margin:18px 0 0}
+.ww-plain caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{--ww-rec:#4f8a3f;--ww-safe:#c98b16}
+body.dark{--ww-rec:#5fb36f;--ww-safe:#c98b16}
+.ww-legend{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--text)}
+.ww-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--ww-rec)}
+.ww-legend .sw.safe{margin-left:12px;background:var(--ww-safe)}
+.ww-bars{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ww-bars th,.ww-bars td{padding:11px 10px;vertical-align:middle}
+.ww-bars thead th{font-size:13px;font-weight:650;background:none;border-bottom:1px solid var(--line);color:var(--text)}
+.ww-bars th[scope=row]{font-weight:650;white-space:nowrap}
+.ww-bars .num{text-align:right;width:1%;white-space:nowrap}
+.ww-bars tbody tr:not(.total) th,.ww-bars tbody tr:not(.total) td{border-bottom:none}
+.ww-bars tr.total th,.ww-bars tr.total td{border-top:1px solid var(--line);border-bottom:none;font-weight:700}
+.ww-bars .out-in{display:flex;align-items:center;gap:12px;min-width:0}
+.ww-bars .bar{display:flex;gap:2px;flex:1 1 0;min-width:0;height:10px}
+.ww-bars .seg{position:relative;flex-basis:0;border-radius:4px;background:var(--ww-rec)}
+.ww-bars .seg.safe{background:var(--ww-safe)}
+.ww-bars .out-lab{flex:0 0 190px;font-size:14px;color:var(--text);white-space:nowrap}
+.ww-bars tr.total .out-lab{flex:1 1 auto}
+@media(min-width:701px){.ww-bars th[scope=row],.ww-bars thead th:first-child{width:1%;padding-right:28px}}
+.ww-bars tr.total .out-lab{color:var(--ink);font-weight:700}
+.ww-bars .ok{color:var(--ww-rec);font-weight:700}
+.ww-bars .seg[data-tip]:hover::after,.ww-bars .seg.tip-on::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);padding:5px 9px;border-radius:6px;background:var(--ink);color:var(--card);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow);z-index:5;pointer-events:none}
+.ww-wrap .table-scroll{overflow:visible}
+@media(max-width:700px){.ww-bars .out-in{flex-direction:column;align-items:flex-start;gap:6px}.ww-bars .bar{flex:0 0 auto;width:100%;max-width:220px}.ww-bars .out-lab{flex:0 0 auto;white-space:normal}.ww-bars .out-lab .nw{display:block}.ww-bars .out-lab .sep{display:none}.ww-bars th[scope=row]{white-space:normal}}
+@media(forced-colors:active){.ww-bars .seg,.ww-legend .sw{forced-color-adjust:none;border:1px solid CanvasText}}
+.clip .side{font-weight:650;color:var(--ink)}
+.mpanel .r3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){.ttl h1{text-wrap:balance}}
+.res-panel .next-main{text-align:center;font-size:17px;font-weight:700;color:#497340;border-top-style:solid}
+body.dark .res-panel .next-main{color:#8fcf9c}
+.res-panel .next-main strong{color:inherit}
+.subhead{margin:40px 0 14px}
+.clips > h3.subhead{margin:40px 0 8px;font-size:19.89px;line-height:1.4}
+.mpanel.mpanel-in{width:auto;margin:20px 0 0}
+.bnr a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.bnr a:hover{text-decoration-color:currentColor}
+#robot-moves th[scope="row"]{white-space:nowrap}
+.dep-panel{margin-top:6px}
+.dep-panel .pn > .row > div{padding:24px 32px}
+.subhead{font-family:var(--display-font);font-size:19.89px;font-weight:700;line-height:1.4;letter-spacing:normal;color:var(--ink);padding-left:16px;border-left:3px solid var(--headline-accent)}
+main .sec > .takeaway{max-width:none;margin:0 0 24px;padding-left:0;border-left:0;font-size:17px;font-weight:400;line-height:1.55;color:var(--text)}
+main .sec > .takeaway + .chart-fig,main .sec > .takeaway + .cpanel{margin-top:0}
+.comp-table th[scope="row"]{width:1%;white-space:nowrap;padding-right:32px}
+@media(max-width:700px){.comp-table th[scope="row"]{padding-right:12px}}
+main .sec > .takeaway strong{color:var(--ink)}
+/* Handling Problems (A130 to A132): headline counter and one split bar per item */
+.hp-panel{margin-top:22px}
+.hp-viz{padding:6px 4px 4px}
+.hp-viz .hp-count{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;max-width:none}
+.hp-big{font-size:56px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hp-den{font-size:28px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.hp-cap{font-size:20px;font-weight:650;color:var(--ink)}
+.hp-viz .hp-matter{margin:18px 0 0;font-size:15px;line-height:1.55;max-width:none}
+.hp-viz .hp-matter strong{color:var(--ink);font-weight:650}
+.hp-viz .hp-why{margin:0 0 14px;font-size:15px;line-height:1.5;color:var(--text);max-width:none}
+.hp-viz .hp-zero{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--text);max-width:none}
+.hp-viz .hp-zero strong{color:var(--ww-rec);font-weight:650}
+.hp-viz .hp-key{list-style:none;margin:22px 0 8px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;max-width:none}
+.hp-key li{display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.5;color:var(--text)}
+.hp-key strong{color:var(--ink);font-weight:650}
+.hp-key .sw{flex:none;display:inline-block;width:12px;height:12px;border-radius:3px;position:relative;top:1px}
+@media(max-width:700px){.hp-viz .hp-key{grid-template-columns:minmax(0,1fr)}}
+.sw.rec,.hp-seg.rec{background:var(--ww-rec)}
+.sw.safe,.hp-seg.safe{background:var(--ww-safe)}
+.hp-bars{list-style:none;margin:0;padding:0;max-width:none}
+.hp-bars li{display:grid;grid-template-columns:170px minmax(0,1fr) 230px;align-items:center;gap:6px 18px;padding:12px 0;border-top:1px solid var(--line)}
+.hp-bars li:first-child{border-top:0}
+.hp-item{font-weight:650;color:var(--ink);font-size:15px}
+.hp-of{font-weight:400;color:var(--text);font-variant-numeric:tabular-nums}
+.hp-track{display:block;height:16px;border-radius:5px;background:var(--line);overflow:hidden}
+.hp-fill{display:flex;height:100%;width:100%}
+.hp-seg{display:block;height:100%}
+.hp-seg.rec{border-right:2px solid var(--card,#fff)}
+.hp-vals{font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hp-viz.anim .hp-fill{clip-path:inset(0 100% 0 0)}
+.hp-viz.anim.go .hp-fill{clip-path:inset(0 0 0 0);transition:clip-path 1.1s cubic-bezier(.3,.7,.2,1)}
+.hp-viz.anim.go li:nth-child(2) .hp-fill{transition-delay:.15s}
+.hp-viz.anim.go li:nth-child(3) .hp-fill{transition-delay:.3s}
+@media(prefers-reduced-motion:reduce){.hp-viz.anim .hp-fill{clip-path:none;transition:none}}
+@media(max-width:700px){.hp-big{font-size:46px}.hp-den{font-size:23px}.hp-cap{font-size:17px}
+.hp-bars li{grid-template-columns:auto auto;justify-content:space-between}.hp-track{grid-column:1 / -1;grid-row:2}.hp-vals{text-align:right;font-size:13.5px}}
+@media(max-width:400px){.hp-vals .sep{display:none}.hp-vals .nw{display:block}}
+main .sec > .hp-resp{max-width:none;margin:16px 0 0;font-size:15px;line-height:1.55;color:var(--text)}
+main .sec > .hp-link{max-width:none;margin:4px 0 0;font-size:13.5px;color:var(--text)}
+.dep-safe{margin:16px 0 0;max-width:none;text-align:center;font-size:15px;line-height:1.5;color:var(--text)}
+.dep-safe strong{color:var(--ink)}
+.nw{white-space:nowrap}
+.chart-fig .fig-title{font-size:18px}
+.chart-fig figcaption{font-size:13.5px}
+.chart-fig .lead{font-weight:400;color:var(--text)}
+.chart-fig .lead strong{color:var(--ink)}
+.dep-steps5{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dep-steps5{grid-template-rows:auto auto 1fr}
+.dep-steps5 li{padding:18px 18px 20px;display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:6px;justify-items:start;align-items:start}
+@media(max-width:900px){.boxes.b5.dep-steps5{grid-template-columns:minmax(0,1fr)}.dep-steps5 li + li{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:700px){.dep-panel .pn > .row > div{padding:20px 18px}}
+/* Phone and narrow-tablet layout: every rule below sits inside a max-width query, so widths of 1024 px and more render as before. */
+@media(max-width:900px){
+.topbar .in{height:auto;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 16px 6px}
+.topbar b{position:static}
+.theme-control{position:relative;right:auto}
+.topbar .links{order:3;width:100%;justify-content:center;gap:18px;overflow-x:auto;padding:2px 0 4px}
+html{scroll-padding-top:100px}
+.strip.s4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.strip.s4 .tile{border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.strip.s4 .tile:nth-child(2n+1){border-left:0}
+.nums .strip.s4 .tile:nth-child(-n+2){border-top:0}
+.nums .strip.s4 .tile:nth-child(n+3){border-top:1px solid var(--line)}
+.nums2 .strip.s4 .tile{border-top:1px solid var(--line)}
+.nums2 .strip.s4 .tile:nth-child(3){border-left:1px solid var(--line)}
+.boxes.b4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.boxes.b4 li:nth-child(2n+1){border-left:0}
+.boxes.b4 li:nth-child(n+3){border-top:1px solid var(--line)}
+.diagram .fig-body:has(.sys-svg){overflow-x:auto;-webkit-overflow-scrolling:touch}
+.diagram svg.sys-svg{min-width:720px}
+.diagram .fig-title::after{content:"Swipe sideways to see the whole diagram.";display:block;margin-top:4px;font-family:var(--body-font,inherit);font-size:13px;font-weight:400;letter-spacing:0;color:var(--text)}
+}
+@media(max-width:560px){
+.hpanel .ttl > div{padding:28px 20px 24px}
+.pn > .row > div,.hpanel .vid > div{padding:18px 18px}
+.hpanel .nums > div{padding:0}
+.nums-head{padding:16px 18px 0}
+.tile{padding:16px 18px 18px}
+.strip.s4,.nums2 .strip.s4.s3even{grid-template-columns:minmax(0,1fr)}
+.strip.s4 .tile{border-left:0}
+.nums .strip.s4 .tile:nth-child(n+2){border-top:1px solid var(--line)}
+.nums .strip.s4 .tile:first-child{border-top:0}
+.nums2 .strip.s4 .tile{border-top:1px solid var(--line)}
+.nums2 .strip.s4 .tile:nth-child(3){border-left:0}
+.boxes.b3{grid-template-columns:minmax(0,1fr)}
+.boxes.b3 li + li{border-left:0;border-top:1px solid var(--line)}
+.boxes li{padding:16px 18px 18px}
+.mpanel .r2{grid-template-columns:minmax(0,1fr)}
+.mpanel .r2 > div + div{border-left:0;border-top:1px solid var(--line)}
+.mpanel .row > div{padding:18px 18px 20px}
+.chart-fig{padding:18px 16px 16px}
+.ww-bars th,.ww-bars td{padding:10px 6px}
+.nums-fold{padding:0 18px 14px}
+.ww-bars tr > :nth-child(2){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+}
+.tile .num .den{font-size:.55em;color:var(--text);letter-spacing:-.01em}
+/* The top line runs above all three failure tiles at every width (it overrides the narrow-width rules above). */
+.nums.nums2 .strip.s4 .tile:nth-child(n){border-top:1px solid var(--line)}
+/* AI agent network (A140): inline SVG in the page colours, light and dark. */
+.nn-fig{margin-top:22px}
+.diagram svg.nn-svg{max-width:none;width:100%}
+.nn-svg{--n-c0:#dfe4ea;--n-c1:#a9d2ea;--n-c2:#78b2d8;--n-c3:#4a8cc0;--n-c4:#2a6699;--n-edge:#3a4048;--n-sum:#2a6699;--n-size:#eda366;--n-32:#d9694a;--n-96:#6e55a0;--n-cls:#2a9d8f;--n-pose:#e0b44e;--n-wire:#c9ccc2;--n-wsize:#efb9a8;--n-wcls:#9fd3cb;--n-wpose:#ecd59a;--n-ink:var(--ink);--n-muted:var(--text);font-family:var(--body-font,inherit)}
+.dark .nn-svg{--n-c0:#6b7a8c;--n-c1:#8fc4e4;--n-c2:#5f9fd0;--n-c3:#3f7fb6;--n-c4:#2b6396;--n-edge:#0e1520;--n-wire:#3a4a5e;--n-wsize:#7a4a3e;--n-wcls:#2c6c66;--n-wpose:#6e5c2c}
+.nn-svg .canvas{fill:var(--figure-surface)}
+.nn-svg text{fill:var(--n-ink);text-anchor:middle}
+.nn-svg .nn-name{font-size:17px;font-weight:700}
+.nn-svg .nn-det{font-size:15px;fill:var(--n-muted)}
+.nn-svg .nn-det.end{text-anchor:end}
+.nn-svg .nn-note{font-size:16px;font-style:italic;fill:var(--n-muted)}
+.nn-svg .nn-out{font-size:17px;text-anchor:start}
+.nn-svg .nn-q{font-size:18px;font-weight:700;text-anchor:start}
+.nn-svg .q-cls{fill:var(--n-cls)}.nn-svg .q-pose{fill:#b8891f}.dark .nn-svg .q-pose{fill:var(--n-pose)}
+.nn-svg .nn-block path,.nn-svg .nn-block rect{stroke:var(--n-edge);stroke-width:1.4;stroke-linejoin:round}
+.nn-svg .nn-block .top{fill-opacity:.8}.nn-svg .nn-block .side{fill-opacity:.62}
+.nn-svg .c0 *{fill:var(--n-c0)}.nn-svg .c1 *{fill:var(--n-c1)}.nn-svg .c2 *{fill:var(--n-c2)}.nn-svg .c3 *{fill:var(--n-c3)}.nn-svg .c4 *{fill:var(--n-c4)}
+.nn-svg .nn-flow{fill:none;stroke:var(--n-ink);stroke-width:1.8}
+.nn-svg .nn-head{fill:var(--n-ink)}
+.nn-svg .nn-wires path{fill:none;stroke-width:.7}
+.nn-svg .w-grey{stroke:var(--n-wire)}.nn-svg .w-size{stroke:var(--n-wsize)}.nn-svg .w-cls{stroke:var(--n-wcls)}.nn-svg .w-pose{stroke:var(--n-wpose)}
+.nn-svg .nn-node circle{stroke:var(--n-edge);stroke-width:1.2}
+.nn-svg .n-sum circle{fill:var(--n-sum)}.nn-svg .n-size circle{fill:var(--n-size)}.nn-svg .n-32 circle{fill:var(--n-32)}.nn-svg .n-96 circle{fill:var(--n-96)}.nn-svg .n-cls circle{fill:var(--n-cls)}.nn-svg .n-pose circle{fill:var(--n-pose)}
+.nn-cap{margin:12px 0 0;font-size:14.5px;color:var(--text);text-align:center}
+@media(max-width:900px){.diagram .fig-body:has(.nn-svg){overflow-x:auto;-webkit-overflow-scrolling:touch}.diagram svg.nn-svg{min-width:900px}}
+/* AI agent results: three tiles in one row down to 700 px, then one column. */
+.agent-res .strip.s4{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:701px){.agent-res .strip.s4 .tile:nth-child(n){border-top:0}.agent-res .strip.s4 .tile + .tile{border-left:1px solid var(--line)}}
+@media(max-width:700px){.agent-res .strip.s4{grid-template-columns:minmax(0,1fr)}.agent-res .strip.s4 .tile{border-left:0}.agent-res .strip.s4 .tile + .tile{border-top:1px solid var(--line)}}
+a.person{color:inherit;text-decoration:none}
+a.person:hover,a.person:focus-visible{text-decoration:underline;text-underline-offset:3px}
+/* Operating the Cell: the interactive demo of the robot's touch screen, all items (1280 x 800, scaled to fit) */
+.op-replay{margin:18px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#15191d}
+.op-replay iframe{display:block;width:100%;aspect-ratio:1280/800;height:auto;border:0}
+.op-note{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--text)}
+.op-note + .op-hint{margin-top:2px}
+.op-hint{display:none;margin:8px 0 0;font-size:13.5px;color:var(--text)}
+@media(max-width:700px){.op-hint{display:block}}
+/* Version 2 outline: placeholders until the official runs are reviewed */
+.v2 .ph{font-family:var(--mono);font-size:.82em;font-weight:600;letter-spacing:0;color:var(--todo-ink);background:var(--todo-bg);border:1px dashed var(--todo-border);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.v2 .tile .num .ph{font-size:.5em;vertical-align:middle}
+.v2-nums .nums-head h3{margin:0;font-size:18px;letter-spacing:-.01em}
+.v2-nums .strip{margin-top:6px}
+.v2 .placeholder{margin:22px 0 0}
+.v2 .mpanel + .mpanel{margin-top:22px}
+.v2-nums .tile{border-top:0}
+@media(max-width:900px){.v2 .mpanel .r3{grid-template-columns:minmax(0,1fr)}.v2 .mpanel .r3 > div + div{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:700px){.v2-nums .strip{grid-template-columns:minmax(0,1fr)}.v2-nums .tile{border-left:0!important}.v2-nums .tile + .tile{border-top:1px solid var(--line)}}
+/* Version 2 layout: top card with the application choice, results panels */
+.nums-head h3{margin:0;font-size:18px;letter-spacing:-.01em}
+.res-panel .nums > div{padding:0}
+.res-panel .next-main{max-width:none}
+.sub-item{margin-top:34px}
+.top2 .ttl > div{padding-bottom:26px}
+.top2 .intro{font-size:20px}
+.top2 .film > div{padding:24px 32px 28px}
+.top2 .apps > div{padding:24px 32px 28px}
+.app-title{margin:0 0 12px;font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+.app-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.app-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.app-btn b{font-size:16px;font-weight:700}
+.app-btn span{font-size:13.5px;color:var(--text)}
+.app-btn:hover{border-color:var(--blue)}
+.app-btn[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--row-tint)}
+.app-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.app-choice{display:none}
+.js-items .app-choice{display:grid}
+.item-choice{margin:6px 0 4px}
+.checks-sec .item-choice{margin:4px 0 16px}
+.xrow > div{padding:12px 24px 0!important}
+.xh{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+.boxes.b1{grid-template-columns:minmax(0,1fr)}
+.boxes.b2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.boxes.b2 li + li{border-left:1px solid var(--line)}
+@media(max-width:700px){.boxes.b2{grid-template-columns:minmax(0,1fr)}.boxes.b2 li + li{border-left:0;border-top:1px solid var(--line)}}
+.js-items .item-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.item-block + .item-block{margin-top:44px}
+.js-items .item-block + .item-block{margin-top:0}
+.strip.s4.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nums2 .strip.four .tile:nth-child(3){border-left:1px solid var(--line)}
+.clip .clip-ph{margin:0;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:900px){.strip.s4.four{grid-template-columns:repeat(2,minmax(0,1fr))}.nums2 .strip.four .tile:nth-child(2n+1){border-left:0}}
+@media(max-width:560px){.strip.s4.four{grid-template-columns:minmax(0,1fr)}.nums2 .strip.four .tile:nth-child(n){border-left:0}}
+.app-pane{margin-top:18px}
+.app-pane + .app-pane{border-top:1px solid var(--line);padding-top:18px}
+.js-items .app-pane + .app-pane{border-top:0;padding-top:0}
+.app-lead{margin:0 0 14px;font-size:16.5px;line-height:1.55;color:var(--ink)}
+.app-media video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#000}
+.app-media .app-ph{margin:0;aspect-ratio:16/9;display:flex;flex-direction:column;justify-content:center}
+.app-tiles{margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.app-tiles .tile{border-top:0}
+.app-tiles .num .ph{font-size:.55em;vertical-align:middle}
+.app-tiles .den .ph{font-size:.9em}
+@media(max-width:700px){.top2 .film > div,.res-panel .res-vid > div{padding:14px 14px 16px}.top2 .intro{font-size:18px}.top2 .apps > div{padding:20px 18px 22px}.app-choice{gap:6px}.app-btn{padding:10px 10px}.app-btn b{font-size:14.5px}.app-btn span{font-size:12.5px}.app-tiles .strip{grid-template-columns:minmax(0,1fr)}.app-tiles .tile{border-left:0!important}.app-tiles .tile + .tile{border-top:1px solid var(--line)}}
+/* Layout slider in Test Setup (A148): one image at a time; swipe, arrow keys or the buttons */
+.lay{padding:16px 16px 14px}
+.lay-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:10px}
+.lay-track::-webkit-scrollbar{display:none}
+.lay-track:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lay-slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start}
+.lay-slide img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:var(--row-tint)}
+.lay-slide figcaption{border-top:0;padding:0;margin:8px 2px 0;font-size:13.5px;line-height:1.5;color:var(--text)}
+.lay-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.lay-nav[hidden]{display:none}
+.lay-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-family:inherit;font-size:24px;font-weight:600;line-height:1;cursor:pointer;padding:0 0 3px}
+.lay-btn:hover{border-color:var(--blue);color:var(--blue)}
+.lay-btn:focus-visible,.lay-dot:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lay-dots{display:flex;gap:4px}
+.lay-dot{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.lay-dot::before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid var(--blue);background:transparent}
+.lay-dot[aria-current="true"]::before{background:var(--blue)}
+@media(prefers-reduced-motion:reduce){.lay-track{scroll-behavior:auto}}
+</style></head>
+<body><nav class="topbar" aria-label="Article sections"><div class="in"><b><a href="#top">Automated Labware Transfer</a></b><div class="links"><a href="#operate">Demo</a><a href="#with-without">Problems</a><a href="#agent">AI Agent</a><a href="#results">Results</a><a href="#deployment">Deployment</a></div><label class="theme-control" title="Article theme"><span class="theme-icon" aria-hidden="true">◐</span><span aria-hidden="true">Theme</span><select id="article-theme" aria-label="Article theme">
+      <option value="light" selected>Light</option>
+      <option value="dark">Dark</option>
+    </select></label></div></nav>
+<header class="hpanel top2" id="top"><div class="pn">
+  <div class="row bnr"><div><span class="eb">Validated in Simulation</span><a href="#deployment">Built for Deployment</a></div></div>
+  <div class="row ttl"><div>
+    <h1>Automated <span>Labware Transfer</span></h1>
+    <p class="byline"><strong><a class="person" href="https://www.linkedin.com/in/mohsen-naman" target="_blank" rel="noopener" aria-label="Mohsen Naman on LinkedIn (opens in a new tab)">Mohsen Naman</a></strong>Technical Lead · Robotics, Mechatronics &amp; Physical AI</p>
+    <p class="intro">Hands-free labware transfer: every tube, bottle and cryovial placed, checked and logged, and made safe when something goes&nbsp;wrong.</p>
+  </div></div>
+  <div class="row film"><div>
+    <div class="app-media"><video controls autoplay loop muted playsinline preload="metadata" poster="assets/cell_film_poster.jpg" width="1920" height="1080" aria-label="A robot moving tubes, bottles and cryovials on a lab bench, in simulation"><source src="assets/cell_film_web.mp4" type="video/mp4"></video></div>
+  </div></div>
+  <div class="row apps v2" id="apps"><div>
+    <h2 class="app-title" id="apps-title">Choose Your Application</h2>
+    <div class="app-choice" role="group" aria-labelledby="apps-title">
+      <button type="button" class="app-btn" data-app="tubes" aria-pressed="true" aria-controls="app-tubes"><b>Falcon Tubes</b><span>15 and 50&nbsp;mL</span></button>
+      <button type="button" class="app-btn" data-app="bottles" aria-pressed="false" aria-controls="app-bottles"><b>Media Bottles</b><span>100 and 250&nbsp;mL</span></button>
+      <button type="button" class="app-btn" data-app="cryo" aria-pressed="false" aria-controls="app-cryo"><b>Cryovials</b><span>2&nbsp;mL</span></button>
+    </div>
+  <div class="app-pane" id="app-tubes" data-item="tubes" role="region" aria-label="Falcon Tubes">
+    <p class="app-lead">Gripped by the cap and placed in the matching slot of the destination rack.</p>
+    <div class="app-tiles"><div class="strip">
+          <div class="tile"><p class="num">2000<span class="den">&nbsp;/&nbsp;2000</span></p><p class="lbl">tubes placed correctly</p></div>
+          <div class="tile"><p class="num">0.21<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p><p class="sub">Worst 0.68&nbsp;mm against a 2&nbsp;mm limit.</p></div>
+          <div class="tile"><p class="num">5.4–6.7<span class="den">&nbsp;s</span></p><p class="lbl">mean simulated time per tube</p></div>
+    </div></div>
+  </div>
+  <div class="app-pane" id="app-bottles" data-item="bottles" role="region" aria-label="Media Bottles">
+    <p class="app-lead">Gripped by the cap and carried low across the table to its plate, at a pace matched to its weight.</p>
+    <div class="app-tiles"><div class="strip">
+          <div class="tile"><p class="num">2000<span class="den">&nbsp;/&nbsp;2000</span></p><p class="lbl">bottles placed correctly</p></div>
+          <div class="tile"><p class="num">0.78<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p><p class="sub">Worst 1.72&nbsp;mm against a 2&nbsp;mm limit.</p></div>
+          <div class="tile"><p class="num">10.6–12.2<span class="den">&nbsp;s</span></p><p class="lbl">mean simulated time per bottle</p></div>
+    </div></div>
+  </div>
+  <div class="app-pane" id="app-cryo" data-item="cryo" role="region" aria-label="Cryovials">
+    <p class="app-lead">Gripped by the cap and carried across the table to a standard <span class="nw">24-position rack.</span></p>
+    <div class="app-tiles"><div class="strip">
+          <div class="tile"><p class="num">1000<span class="den">&nbsp;/&nbsp;1000</span></p><p class="lbl">cryovials placed correctly</p></div>
+          <div class="tile"><p class="num">0.19<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p><p class="sub">Worst 1.03&nbsp;mm against a 1.5&nbsp;mm limit.</p></div>
+          <div class="tile"><p class="num">7.4<span class="den">&nbsp;s</span></p><p class="lbl">mean simulated time per cryovial</p></div>
+    </div></div>
+  </div>
+  </div></div>
+</div></header>
+<main>
+<section id="operate" class="sec" aria-labelledby="operate-title">
+<h2 id="operate-title">Operating the Cell</h2>
+<p class="takeaway">Try it: choose a job, press Start, watch the robot work, open the report.</p>
+<div class="op-replay"><iframe src="assets/demo/index.html" title="The robot’s touch screen on the simulated cell: choose Falcon tubes, media bottles or cryovials, check, start, watch and open the report" loading="lazy"></iframe></div>
+<p class="op-note">Our application is designed for the UR5e teach&nbsp;pendant.</p>
+<p class="op-hint">Best viewed on a larger screen.</p>
+</section>
+
+<section id="with-without" class="sec">
+<h2>Handling Problems</h2>
+<p class="takeaway">We caused problems on purpose, to see whether the system would catch and handle each one by itself. Every one was detected by a check. The robot then either recovered and finished the job, or made it safe and told the operator. Nothing was forced, and nothing went&nbsp;unnoticed.</p>
+<div class="clips" id="clips" role="group" aria-label="Three responses">
+  <div class="chooser" hidden>
+    <div class="ch-tabs" role="tablist" aria-label="Choose a response">
+      <button type="button" role="tab" id="tab-slip-carry" aria-controls="clip-slip-carry" aria-selected="false" tabindex="-1">Recovers</button><button type="button" role="tab" id="tab-moved" aria-controls="clip-moved" aria-selected="false" tabindex="-1">Finds It Again</button><button type="button" role="tab" id="tab-dne" aria-controls="clip-dne" aria-selected="false" tabindex="-1">Makes It Safe</button>
+    </div>
+  </div>
+  <div class="clip-grid">
+  <figure class="clip" id="clip-slip-carry" aria-labelledby="clip-slip-carry-t">
+    <h4 class="clip-title" id="clip-slip-carry-t">Weak Grip in the Carry (50&nbsp;mL)</h4>
+    <video controls muted playsinline preload="none" poster="assets/clip_slip_carry_poster.jpg" width="1920" height="1080" aria-label="Weak grip in the carry, 50 mL: the grip weakens during the carry and the tube tilts 20 degrees in the fingers; the robot shows the tube to the camera, straightens it with the wrist, places it and re-seats it 0.88 mm from the centre"><source src="assets/clip_slip_carry.mp4" type="video/mp4"></video>
+    <figcaption class="oc-cards oc-single"><div class="oc oc-rec"><p class="oc-line"><strong>Failure:</strong> The grip weakened during the carry, and the tube tilted 20° in the fingers.</p><p class="oc-line oc-res"><strong>Recovered:</strong> The robot showed the tube to the camera, straightened it with the wrist, placed it and re-seated it, 0.88&nbsp;mm from the centre.</p></div></figcaption>
+  </figure>
+  <figure class="clip" id="clip-moved" aria-labelledby="clip-moved-t">
+    <h4 class="clip-title" id="clip-moved-t">Plate Moved During the Job (250&nbsp;mL Bottles)</h4>
+    <video controls muted playsinline preload="none" poster="assets/bottle250_moved_poster.png" width="1920" height="1080" aria-label="Plate moved during the job, 250 mL media bottles: after 4 of 6 bottles, the destination plate is moved 90 cm and turned 4.7 degrees; the camera finds the plate in its new place, and the robot places the last 2 bottles there, at most 0.70 mm from the centre"><source src="assets/bottle250_moved.mp4" type="video/mp4"></video>
+    <figcaption class="oc-cards oc-single"><div class="oc oc-rec"><p class="oc-line"><strong>Failure:</strong> After 4 of 6 bottles, the destination plate was moved 90&nbsp;cm and turned 4.7°.</p><p class="oc-line oc-res"><strong>Recovered:</strong> The camera found the plate in its new place, and the robot placed the last 2 bottles there, at most 0.70&nbsp;mm from the centre. All 6 bottles were placed.</p></div></figcaption>
+  </figure>
+  <figure class="clip" id="clip-dne" aria-labelledby="clip-dne-t">
+    <h4 class="clip-title" id="clip-dne-t">Destination Not Empty (2&nbsp;mL Cryovials)</h4>
+    <video controls muted playsinline preload="none" poster="assets/cryo2_blocked_poster.png" width="1920" height="1080" aria-label="Destination not empty, 2 mL cryovials: the destination slot already holds a cryovial; the robot does not force the cryovial in, returns it to its own slot 0.62 mm from the centre, notifies the operator and places the next cryovial"><source src="assets/cryo2_blocked.mp4" type="video/mp4"></video>
+    <figcaption class="oc-cards oc-single"><div class="oc oc-safe"><p class="oc-line"><strong>Failure:</strong> The destination slot already held a cryovial.</p><p class="oc-line oc-res"><strong>Made Safe:</strong> The robot did not force the cryovial in. It returned the cryovial to its own slot, 0.62&nbsp;mm from the centre, notified the operator, and placed the next cryovial, 0.35&nbsp;mm from the centre.</p></div></figcaption>
+  </figure>
+  </div>
+</div>
+<div class="mpanel mpanel-in hp-panel"><div class="pn">
+  <div class="row"><div class="hp-viz" id="hp-viz">
+    <p class="hp-why">The problems we caused: items slipping in the gripper, holders moved, missing items, occupied&nbsp;slots.</p>
+    <p class="hp-count"><span class="sr-only">340 of 340 failures caught</span><span aria-hidden="true"><span class="hp-big" data-to="340">340</span><span class="hp-den">&nbsp;/&nbsp;340</span></span> <span class="hp-cap" aria-hidden="true">failures caught</span></p>
+    <p class="hp-zero"><strong>0 silent or unsafe.</strong> No problem went unnoticed, and none caused&nbsp;harm.</p>
+    <ul class="hp-key">
+      <li><span class="sw rec" aria-hidden="true"></span><span><strong>Recovered:</strong> the system fixed the problem itself, or skipped a missing item, and finished the&nbsp;job.</span></li>
+      <li><span class="sw safe" aria-hidden="true"></span><span><strong>Made safe:</strong> the item went back, and the robot carried on with the job and notified the operator (2 of 82 stopped safely&nbsp;instead).</span></li>
+    </ul>
+    <ul class="hp-bars" aria-label="Failures caused on purpose, by item: number caused, recovered and made safe">
+    <li><span class="hp-item">Falcon tubes<span class="hp-of"> · 250</span></span><span class="hp-track" aria-hidden="true"><span class="hp-fill"><span class="hp-seg rec" style="width:79.2%"></span><span class="hp-seg safe" style="width:20.8%"></span></span></span><span class="hp-vals"><span class="nw">198 recovered</span><span class="sep"> · </span><span class="nw">52 made safe</span></span></li>
+    <li><span class="hp-item">Media bottles<span class="hp-of"> · 60</span></span><span class="hp-track" aria-hidden="true"><span class="hp-fill"><span class="hp-seg rec" style="width:66.7%"></span><span class="hp-seg safe" style="width:33.3%"></span></span></span><span class="hp-vals"><span class="nw">40 recovered</span><span class="sep"> · </span><span class="nw">20 made safe</span></span></li>
+    <li><span class="hp-item">Cryovials<span class="hp-of"> · 30</span></span><span class="hp-track" aria-hidden="true"><span class="hp-fill"><span class="hp-seg rec" style="width:66.7%"></span><span class="hp-seg safe" style="width:33.3%"></span></span></span><span class="hp-vals"><span class="nw">20 recovered</span><span class="sep"> · </span><span class="nw">10 made safe</span></span></li>
+    </ul>
+    <p class="hp-matter"><strong>Why made safe matters: forcing an item into an occupied slot can break it and spill an irreplaceable&nbsp;sample.</strong></p>
+  </div></div>
+</div></div>
+<p class="hp-resp">Each problem has its own response: skip, regrasp, straighten, find the holder again, return the item, or stop and call the operator.</p>
+<p class="hp-link">How each problem is detected: <a href="#checks-title">Eight Checks per Transfer</a>.</p>
+</section>
+
+<section id="agent" class="sec v2" aria-labelledby="agent-title">
+<h2 id="agent-title">The AI Agent that Recognises Every Item</h2>
+<p class="takeaway">Tested on identifying every holder and item on the bench and flagging anything out of place, with two depth cameras: the overhead one, plus a second at the corner that sees under the arm. In a job today, it helps find a moved bottle&nbsp;plate.</p>
+<div class="mpanel mpanel-in"><div class="pn">
+  <div class="row r2">
+    <div><span class="eb">The AI Only Advises</span><p>Fixed rules decide what the robot does. When the AI is not sure, it says&nbsp;so.</p></div>
+    <div><span class="eb">A Miss Is Still Caught</span><p>The robot’s own checks still run: the look before each pick, the grip width and the seated&nbsp;check.</p></div>
+  </div>
+</div></div>
+<div class="mpanel mpanel-in res-panel agent-res"><div class="pn">
+  <div class="row nums"><div>
+    <div class="nums-head"><h3 id="agent-nums-title">AI Agent Test Results</h3></div>
+    <div class="strip s4" role="group" aria-labelledby="agent-nums-title">
+      <div class="tile"><p class="num">99.35<span class="den">&nbsp;%</span></p><p class="lbl">of out-of-place items flagged in normal&nbsp;conditions</p><p class="sub">3194 of 3215, overhead&nbsp;camera.</p></div>
+      <div class="tile"><p class="num">96–97<span class="den">&nbsp;%</span></p><p class="lbl">flagged under heavy camera&nbsp;noise</p><p class="sub">A stress test beyond a well-set-up camera.</p></div>
+      <div class="tile"><p class="num">0<span class="den">&nbsp;in&nbsp;6706</span></p><p class="lbl">harmful errors</p><p class="sub">No holder confirmed more than 10&nbsp;mm off, no mark read wrong. 3 extra holders confirmed, all with the arm over the rack; the robot’s own checks still&nbsp;run.</p></div>
+    </div>
+  </div></div>
+  <div class="row ft"><div>Tested in simulation on 6706 holders with no harmful error; a short retraining on real camera images comes with the&nbsp;hardware.</div></div>
+</div></div>
+<figure class="chart-fig diagram nn-fig">
+  <h3 class="fig-title" id="nn-title">Inside the AI Agent: a Small Neural Network (133,721 Parameters), Trained on Simulated Camera Views</h3>
+  <div class="fig-body">
+  <svg class="nn-svg" viewBox="0 0 1360 700" role="img" aria-labelledby="nn-title nn-desc" xmlns="http://www.w3.org/2000/svg">
+    <desc id="nn-desc">Left to right: the camera crop (64 by 64 map cells, 7 channels: height, seen, red, green, blue, outline, second camera) passes through four pattern layers that shrink it (16 filters at 32 by 32, 32 at 16 by 16, 48 at 8 by 8, 64 at 4 by 4). A summary of 128 values (the average and the maximum of each pattern) is joined with 6 size measures (height, length, width, area), first turned into 32 values, into 96 combined values. Those give two answers: what is it (15 mL tube, 50 mL tube, 100 mL bottle, 250 mL bottle, cryovial, other, or empty) and how does it lie (standing or lying).</desc>
+    <defs><marker id="nn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="nn-head"/></marker></defs>
+    <rect class="canvas" width="1360" height="700"/>
+    <g class="nn-block c0">
+      <path class="side" d="M80 200L160 120V370L80 450Z"/>
+      <path class="top" d="M62 200L142 120H160L80 200Z"/>
+      <rect class="front" x="62" y="200" width="18" height="250"/>
+    </g>
+    <text class="nn-name" x="111" y="472">Camera Crop</text>
+    <text class="nn-det" x="111" y="496">64 × 64 map cells</text>
+    <text class="nn-det" x="111" y="515">7 channels: height, seen,</text>
+    <text class="nn-det" x="111" y="534">red, green, blue, outline,</text>
+    <text class="nn-det" x="111" y="553">second camera</text>
+    <path class="nn-flow" d="M120 285H208" marker-end="url(#nn-arrow)"/>
+    <g class="nn-block c1">
+      <path class="side" d="M240 217L304 153V353L240 417Z"/>
+      <path class="top" d="M212 217L276 153H304L240 217Z"/>
+      <rect class="front" x="212" y="217" width="28" height="200"/>
+    </g>
+    <text class="nn-name" x="258" y="472">Pattern Layer 1</text>
+    <text class="nn-det" x="258" y="496">16 filters → 32 × 32</text>
+    <path class="nn-flow" d="M272 285H352" marker-end="url(#nn-arrow)"/>
+    <g class="nn-block c2">
+      <path class="side" d="M396 230.6L447.2 179.4V339.4L396 390.6Z"/>
+      <path class="top" d="M356 230.6L407.2 179.4H447.2L396 230.6Z"/>
+      <rect class="front" x="356" y="230.6" width="40" height="160"/>
+    </g>
+    <text class="nn-name" x="401.6" y="472">Pattern Layer 2</text>
+    <text class="nn-det" x="401.6" y="496">32 filters → 16 × 16</text>
+    <path class="nn-flow" d="M421.6 285H495.2" marker-end="url(#nn-arrow)"/>
+    <g class="nn-block c3">
+      <path class="side" d="M551.2 244.2L589.6 205.8V325.8L551.2 364.2Z"/>
+      <path class="top" d="M499.2 244.2L537.6 205.8H589.6L551.2 244.2Z"/>
+      <rect class="front" x="499.2" y="244.2" width="52" height="120"/>
+    </g>
+    <text class="nn-name" x="544.4" y="472">Pattern Layer 3</text>
+    <text class="nn-det" x="544.4" y="496">48 filters → 8 × 8</text>
+    <path class="nn-flow" d="M570.4 285H637.6" marker-end="url(#nn-arrow)"/>
+    <g class="nn-block c4">
+      <path class="side" d="M705.6 254.4L734.4 225.6V315.6L705.6 344.4Z"/>
+      <path class="top" d="M641.6 254.4L670.4 225.6H734.4L705.6 254.4Z"/>
+      <rect class="front" x="641.6" y="254.4" width="64" height="90"/>
+    </g>
+    <text class="nn-name" x="688" y="472">Pattern Layer 4</text>
+    <text class="nn-det" x="688" y="496">64 filters → 4 × 4</text>
+    <text class="nn-note" x="399.5" y="38">Each pattern layer looks for small patterns twice, then halves the map</text>
+    <path class="nn-flow" d="M720 285H812" marker-end="url(#nn-arrow)"/>
+    <g class="nn-wires">
+      <path class="w-grey" d="M830 70L1065 62"/>
+      <path class="w-grey" d="M830 70L1065 113"/>
+      <path class="w-grey" d="M830 70L1065 164"/>
+      <path class="w-grey" d="M830 70L1065 215"/>
+      <path class="w-grey" d="M830 70L1065 266"/>
+      <path class="w-grey" d="M830 70L1065 317"/>
+      <path class="w-grey" d="M830 70L1065 368"/>
+      <path class="w-grey" d="M830 70L1065 419"/>
+      <path class="w-grey" d="M830 70L1065 470"/>
+      <path class="w-grey" d="M830 70L1065 521"/>
+      <path class="w-grey" d="M830 70L1065 572"/>
+      <path class="w-grey" d="M830 70L1065 623"/>
+      <path class="w-grey" d="M830 103L1065 62"/>
+      <path class="w-grey" d="M830 103L1065 113"/>
+      <path class="w-grey" d="M830 103L1065 164"/>
+      <path class="w-grey" d="M830 103L1065 215"/>
+      <path class="w-grey" d="M830 103L1065 266"/>
+      <path class="w-grey" d="M830 103L1065 317"/>
+      <path class="w-grey" d="M830 103L1065 368"/>
+      <path class="w-grey" d="M830 103L1065 419"/>
+      <path class="w-grey" d="M830 103L1065 470"/>
+      <path class="w-grey" d="M830 103L1065 521"/>
+      <path class="w-grey" d="M830 103L1065 572"/>
+      <path class="w-grey" d="M830 103L1065 623"/>
+      <path class="w-grey" d="M830 136L1065 62"/>
+      <path class="w-grey" d="M830 136L1065 113"/>
+      <path class="w-grey" d="M830 136L1065 164"/>
+      <path class="w-grey" d="M830 136L1065 215"/>
+      <path class="w-grey" d="M830 136L1065 266"/>
+      <path class="w-grey" d="M830 136L1065 317"/>
+      <path class="w-grey" d="M830 136L1065 368"/>
+      <path class="w-grey" d="M830 136L1065 419"/>
+      <path class="w-grey" d="M830 136L1065 470"/>
+      <path class="w-grey" d="M830 136L1065 521"/>
+      <path class="w-grey" d="M830 136L1065 572"/>
+      <path class="w-grey" d="M830 136L1065 623"/>
+      <path class="w-grey" d="M830 169L1065 62"/>
+      <path class="w-grey" d="M830 169L1065 113"/>
+      <path class="w-grey" d="M830 169L1065 164"/>
+      <path class="w-grey" d="M830 169L1065 215"/>
+      <path class="w-grey" d="M830 169L1065 266"/>
+      <path class="w-grey" d="M830 169L1065 317"/>
+      <path class="w-grey" d="M830 169L1065 368"/>
+      <path class="w-grey" d="M830 169L1065 419"/>
+      <path class="w-grey" d="M830 169L1065 470"/>
+      <path class="w-grey" d="M830 169L1065 521"/>
+      <path class="w-grey" d="M830 169L1065 572"/>
+      <path class="w-grey" d="M830 169L1065 623"/>
+      <path class="w-grey" d="M830 202L1065 62"/>
+      <path class="w-grey" d="M830 202L1065 113"/>
+      <path class="w-grey" d="M830 202L1065 164"/>
+      <path class="w-grey" d="M830 202L1065 215"/>
+      <path class="w-grey" d="M830 202L1065 266"/>
+      <path class="w-grey" d="M830 202L1065 317"/>
+      <path class="w-grey" d="M830 202L1065 368"/>
+      <path class="w-grey" d="M830 202L1065 419"/>
+      <path class="w-grey" d="M830 202L1065 470"/>
+      <path class="w-grey" d="M830 202L1065 521"/>
+      <path class="w-grey" d="M830 202L1065 572"/>
+      <path class="w-grey" d="M830 202L1065 623"/>
+      <path class="w-grey" d="M830 235L1065 62"/>
+      <path class="w-grey" d="M830 235L1065 113"/>
+      <path class="w-grey" d="M830 235L1065 164"/>
+      <path class="w-grey" d="M830 235L1065 215"/>
+      <path class="w-grey" d="M830 235L1065 266"/>
+      <path class="w-grey" d="M830 235L1065 317"/>
+      <path class="w-grey" d="M830 235L1065 368"/>
+      <path class="w-grey" d="M830 235L1065 419"/>
+      <path class="w-grey" d="M830 235L1065 470"/>
+      <path class="w-grey" d="M830 235L1065 521"/>
+      <path class="w-grey" d="M830 235L1065 572"/>
+      <path class="w-grey" d="M830 235L1065 623"/>
+      <path class="w-grey" d="M830 268L1065 62"/>
+      <path class="w-grey" d="M830 268L1065 113"/>
+      <path class="w-grey" d="M830 268L1065 164"/>
+      <path class="w-grey" d="M830 268L1065 215"/>
+      <path class="w-grey" d="M830 268L1065 266"/>
+      <path class="w-grey" d="M830 268L1065 317"/>
+      <path class="w-grey" d="M830 268L1065 368"/>
+      <path class="w-grey" d="M830 268L1065 419"/>
+      <path class="w-grey" d="M830 268L1065 470"/>
+      <path class="w-grey" d="M830 268L1065 521"/>
+      <path class="w-grey" d="M830 268L1065 572"/>
+      <path class="w-grey" d="M830 268L1065 623"/>
+      <path class="w-grey" d="M830 301L1065 62"/>
+      <path class="w-grey" d="M830 301L1065 113"/>
+      <path class="w-grey" d="M830 301L1065 164"/>
+      <path class="w-grey" d="M830 301L1065 215"/>
+      <path class="w-grey" d="M830 301L1065 266"/>
+      <path class="w-grey" d="M830 301L1065 317"/>
+      <path class="w-grey" d="M830 301L1065 368"/>
+      <path class="w-grey" d="M830 301L1065 419"/>
+      <path class="w-grey" d="M830 301L1065 470"/>
+      <path class="w-grey" d="M830 301L1065 521"/>
+      <path class="w-grey" d="M830 301L1065 572"/>
+      <path class="w-grey" d="M830 301L1065 623"/>
+      <path class="w-grey" d="M830 334L1065 62"/>
+      <path class="w-grey" d="M830 334L1065 113"/>
+      <path class="w-grey" d="M830 334L1065 164"/>
+      <path class="w-grey" d="M830 334L1065 215"/>
+      <path class="w-grey" d="M830 334L1065 266"/>
+      <path class="w-grey" d="M830 334L1065 317"/>
+      <path class="w-grey" d="M830 334L1065 368"/>
+      <path class="w-grey" d="M830 334L1065 419"/>
+      <path class="w-grey" d="M830 334L1065 470"/>
+      <path class="w-grey" d="M830 334L1065 521"/>
+      <path class="w-grey" d="M830 334L1065 572"/>
+      <path class="w-grey" d="M830 334L1065 623"/>
+      <path class="w-grey" d="M830 367L1065 62"/>
+      <path class="w-grey" d="M830 367L1065 113"/>
+      <path class="w-grey" d="M830 367L1065 164"/>
+      <path class="w-grey" d="M830 367L1065 215"/>
+      <path class="w-grey" d="M830 367L1065 266"/>
+      <path class="w-grey" d="M830 367L1065 317"/>
+      <path class="w-grey" d="M830 367L1065 368"/>
+      <path class="w-grey" d="M830 367L1065 419"/>
+      <path class="w-grey" d="M830 367L1065 470"/>
+      <path class="w-grey" d="M830 367L1065 521"/>
+      <path class="w-grey" d="M830 367L1065 572"/>
+      <path class="w-grey" d="M830 367L1065 623"/>
+      <path class="w-size" d="M830 522L935 535"/>
+      <path class="w-size" d="M830 522L935 565"/>
+      <path class="w-size" d="M830 522L935 595"/>
+      <path class="w-size" d="M830 522L935 625"/>
+      <path class="w-size" d="M830 522L935 655"/>
+      <path class="w-size" d="M830 548L935 535"/>
+      <path class="w-size" d="M830 548L935 565"/>
+      <path class="w-size" d="M830 548L935 595"/>
+      <path class="w-size" d="M830 548L935 625"/>
+      <path class="w-size" d="M830 548L935 655"/>
+      <path class="w-size" d="M830 574L935 535"/>
+      <path class="w-size" d="M830 574L935 565"/>
+      <path class="w-size" d="M830 574L935 595"/>
+      <path class="w-size" d="M830 574L935 625"/>
+      <path class="w-size" d="M830 574L935 655"/>
+      <path class="w-size" d="M830 600L935 535"/>
+      <path class="w-size" d="M830 600L935 565"/>
+      <path class="w-size" d="M830 600L935 595"/>
+      <path class="w-size" d="M830 600L935 625"/>
+      <path class="w-size" d="M830 600L935 655"/>
+      <path class="w-size" d="M830 626L935 535"/>
+      <path class="w-size" d="M830 626L935 565"/>
+      <path class="w-size" d="M830 626L935 595"/>
+      <path class="w-size" d="M830 626L935 625"/>
+      <path class="w-size" d="M830 626L935 655"/>
+      <path class="w-size" d="M830 652L935 535"/>
+      <path class="w-size" d="M830 652L935 565"/>
+      <path class="w-size" d="M830 652L935 595"/>
+      <path class="w-size" d="M830 652L935 625"/>
+      <path class="w-size" d="M830 652L935 655"/>
+      <path class="w-size" d="M935 535L1065 62"/>
+      <path class="w-size" d="M935 535L1065 113"/>
+      <path class="w-size" d="M935 535L1065 164"/>
+      <path class="w-size" d="M935 535L1065 215"/>
+      <path class="w-size" d="M935 535L1065 266"/>
+      <path class="w-size" d="M935 535L1065 317"/>
+      <path class="w-size" d="M935 535L1065 368"/>
+      <path class="w-size" d="M935 535L1065 419"/>
+      <path class="w-size" d="M935 535L1065 470"/>
+      <path class="w-size" d="M935 535L1065 521"/>
+      <path class="w-size" d="M935 535L1065 572"/>
+      <path class="w-size" d="M935 535L1065 623"/>
+      <path class="w-size" d="M935 565L1065 62"/>
+      <path class="w-size" d="M935 565L1065 113"/>
+      <path class="w-size" d="M935 565L1065 164"/>
+      <path class="w-size" d="M935 565L1065 215"/>
+      <path class="w-size" d="M935 565L1065 266"/>
+      <path class="w-size" d="M935 565L1065 317"/>
+      <path class="w-size" d="M935 565L1065 368"/>
+      <path class="w-size" d="M935 565L1065 419"/>
+      <path class="w-size" d="M935 565L1065 470"/>
+      <path class="w-size" d="M935 565L1065 521"/>
+      <path class="w-size" d="M935 565L1065 572"/>
+      <path class="w-size" d="M935 565L1065 623"/>
+      <path class="w-size" d="M935 595L1065 62"/>
+      <path class="w-size" d="M935 595L1065 113"/>
+      <path class="w-size" d="M935 595L1065 164"/>
+      <path class="w-size" d="M935 595L1065 215"/>
+      <path class="w-size" d="M935 595L1065 266"/>
+      <path class="w-size" d="M935 595L1065 317"/>
+      <path class="w-size" d="M935 595L1065 368"/>
+      <path class="w-size" d="M935 595L1065 419"/>
+      <path class="w-size" d="M935 595L1065 470"/>
+      <path class="w-size" d="M935 595L1065 521"/>
+      <path class="w-size" d="M935 595L1065 572"/>
+      <path class="w-size" d="M935 595L1065 623"/>
+      <path class="w-size" d="M935 625L1065 62"/>
+      <path class="w-size" d="M935 625L1065 113"/>
+      <path class="w-size" d="M935 625L1065 164"/>
+      <path class="w-size" d="M935 625L1065 215"/>
+      <path class="w-size" d="M935 625L1065 266"/>
+      <path class="w-size" d="M935 625L1065 317"/>
+      <path class="w-size" d="M935 625L1065 368"/>
+      <path class="w-size" d="M935 625L1065 419"/>
+      <path class="w-size" d="M935 625L1065 470"/>
+      <path class="w-size" d="M935 625L1065 521"/>
+      <path class="w-size" d="M935 625L1065 572"/>
+      <path class="w-size" d="M935 625L1065 623"/>
+      <path class="w-size" d="M935 655L1065 62"/>
+      <path class="w-size" d="M935 655L1065 113"/>
+      <path class="w-size" d="M935 655L1065 164"/>
+      <path class="w-size" d="M935 655L1065 215"/>
+      <path class="w-size" d="M935 655L1065 266"/>
+      <path class="w-size" d="M935 655L1065 317"/>
+      <path class="w-size" d="M935 655L1065 368"/>
+      <path class="w-size" d="M935 655L1065 419"/>
+      <path class="w-size" d="M935 655L1065 470"/>
+      <path class="w-size" d="M935 655L1065 521"/>
+      <path class="w-size" d="M935 655L1065 572"/>
+      <path class="w-size" d="M935 655L1065 623"/>
+      <path class="w-cls" d="M1065 62L1195 82"/>
+      <path class="w-cls" d="M1065 62L1195 124"/>
+      <path class="w-cls" d="M1065 62L1195 166"/>
+      <path class="w-cls" d="M1065 62L1195 208"/>
+      <path class="w-cls" d="M1065 62L1195 250"/>
+      <path class="w-cls" d="M1065 62L1195 292"/>
+      <path class="w-cls" d="M1065 62L1195 334"/>
+      <path class="w-pose" d="M1065 62L1195 450"/>
+      <path class="w-pose" d="M1065 62L1195 505"/>
+      <path class="w-cls" d="M1065 113L1195 82"/>
+      <path class="w-cls" d="M1065 113L1195 124"/>
+      <path class="w-cls" d="M1065 113L1195 166"/>
+      <path class="w-cls" d="M1065 113L1195 208"/>
+      <path class="w-cls" d="M1065 113L1195 250"/>
+      <path class="w-cls" d="M1065 113L1195 292"/>
+      <path class="w-cls" d="M1065 113L1195 334"/>
+      <path class="w-pose" d="M1065 113L1195 450"/>
+      <path class="w-pose" d="M1065 113L1195 505"/>
+      <path class="w-cls" d="M1065 164L1195 82"/>
+      <path class="w-cls" d="M1065 164L1195 124"/>
+      <path class="w-cls" d="M1065 164L1195 166"/>
+      <path class="w-cls" d="M1065 164L1195 208"/>
+      <path class="w-cls" d="M1065 164L1195 250"/>
+      <path class="w-cls" d="M1065 164L1195 292"/>
+      <path class="w-cls" d="M1065 164L1195 334"/>
+      <path class="w-pose" d="M1065 164L1195 450"/>
+      <path class="w-pose" d="M1065 164L1195 505"/>
+      <path class="w-cls" d="M1065 215L1195 82"/>
+      <path class="w-cls" d="M1065 215L1195 124"/>
+      <path class="w-cls" d="M1065 215L1195 166"/>
+      <path class="w-cls" d="M1065 215L1195 208"/>
+      <path class="w-cls" d="M1065 215L1195 250"/>
+      <path class="w-cls" d="M1065 215L1195 292"/>
+      <path class="w-cls" d="M1065 215L1195 334"/>
+      <path class="w-pose" d="M1065 215L1195 450"/>
+      <path class="w-pose" d="M1065 215L1195 505"/>
+      <path class="w-cls" d="M1065 266L1195 82"/>
+      <path class="w-cls" d="M1065 266L1195 124"/>
+      <path class="w-cls" d="M1065 266L1195 166"/>
+      <path class="w-cls" d="M1065 266L1195 208"/>
+      <path class="w-cls" d="M1065 266L1195 250"/>
+      <path class="w-cls" d="M1065 266L1195 292"/>
+      <path class="w-cls" d="M1065 266L1195 334"/>
+      <path class="w-pose" d="M1065 266L1195 450"/>
+      <path class="w-pose" d="M1065 266L1195 505"/>
+      <path class="w-cls" d="M1065 317L1195 82"/>
+      <path class="w-cls" d="M1065 317L1195 124"/>
+      <path class="w-cls" d="M1065 317L1195 166"/>
+      <path class="w-cls" d="M1065 317L1195 208"/>
+      <path class="w-cls" d="M1065 317L1195 250"/>
+      <path class="w-cls" d="M1065 317L1195 292"/>
+      <path class="w-cls" d="M1065 317L1195 334"/>
+      <path class="w-pose" d="M1065 317L1195 450"/>
+      <path class="w-pose" d="M1065 317L1195 505"/>
+      <path class="w-cls" d="M1065 368L1195 82"/>
+      <path class="w-cls" d="M1065 368L1195 124"/>
+      <path class="w-cls" d="M1065 368L1195 166"/>
+      <path class="w-cls" d="M1065 368L1195 208"/>
+      <path class="w-cls" d="M1065 368L1195 250"/>
+      <path class="w-cls" d="M1065 368L1195 292"/>
+      <path class="w-cls" d="M1065 368L1195 334"/>
+      <path class="w-pose" d="M1065 368L1195 450"/>
+      <path class="w-pose" d="M1065 368L1195 505"/>
+      <path class="w-cls" d="M1065 419L1195 82"/>
+      <path class="w-cls" d="M1065 419L1195 124"/>
+      <path class="w-cls" d="M1065 419L1195 166"/>
+      <path class="w-cls" d="M1065 419L1195 208"/>
+      <path class="w-cls" d="M1065 419L1195 250"/>
+      <path class="w-cls" d="M1065 419L1195 292"/>
+      <path class="w-cls" d="M1065 419L1195 334"/>
+      <path class="w-pose" d="M1065 419L1195 450"/>
+      <path class="w-pose" d="M1065 419L1195 505"/>
+      <path class="w-cls" d="M1065 470L1195 82"/>
+      <path class="w-cls" d="M1065 470L1195 124"/>
+      <path class="w-cls" d="M1065 470L1195 166"/>
+      <path class="w-cls" d="M1065 470L1195 208"/>
+      <path class="w-cls" d="M1065 470L1195 250"/>
+      <path class="w-cls" d="M1065 470L1195 292"/>
+      <path class="w-cls" d="M1065 470L1195 334"/>
+      <path class="w-pose" d="M1065 470L1195 450"/>
+      <path class="w-pose" d="M1065 470L1195 505"/>
+      <path class="w-cls" d="M1065 521L1195 82"/>
+      <path class="w-cls" d="M1065 521L1195 124"/>
+      <path class="w-cls" d="M1065 521L1195 166"/>
+      <path class="w-cls" d="M1065 521L1195 208"/>
+      <path class="w-cls" d="M1065 521L1195 250"/>
+      <path class="w-cls" d="M1065 521L1195 292"/>
+      <path class="w-cls" d="M1065 521L1195 334"/>
+      <path class="w-pose" d="M1065 521L1195 450"/>
+      <path class="w-pose" d="M1065 521L1195 505"/>
+      <path class="w-cls" d="M1065 572L1195 82"/>
+      <path class="w-cls" d="M1065 572L1195 124"/>
+      <path class="w-cls" d="M1065 572L1195 166"/>
+      <path class="w-cls" d="M1065 572L1195 208"/>
+      <path class="w-cls" d="M1065 572L1195 250"/>
+      <path class="w-cls" d="M1065 572L1195 292"/>
+      <path class="w-cls" d="M1065 572L1195 334"/>
+      <path class="w-pose" d="M1065 572L1195 450"/>
+      <path class="w-pose" d="M1065 572L1195 505"/>
+      <path class="w-cls" d="M1065 623L1195 82"/>
+      <path class="w-cls" d="M1065 623L1195 124"/>
+      <path class="w-cls" d="M1065 623L1195 166"/>
+      <path class="w-cls" d="M1065 623L1195 208"/>
+      <path class="w-cls" d="M1065 623L1195 250"/>
+      <path class="w-cls" d="M1065 623L1195 292"/>
+      <path class="w-cls" d="M1065 623L1195 334"/>
+      <path class="w-pose" d="M1065 623L1195 450"/>
+      <path class="w-pose" d="M1065 623L1195 505"/>
+    </g>
+    <g class="nn-node n-sum"><circle cx="830" cy="70" r="11"/><circle cx="830" cy="103" r="11"/><circle cx="830" cy="136" r="11"/><circle cx="830" cy="169" r="11"/><circle cx="830" cy="202" r="11"/><circle cx="830" cy="235" r="11"/><circle cx="830" cy="268" r="11"/><circle cx="830" cy="301" r="11"/><circle cx="830" cy="334" r="11"/><circle cx="830" cy="367" r="11"/></g>
+    <g class="nn-node n-size"><circle cx="830" cy="522" r="10"/><circle cx="830" cy="548" r="10"/><circle cx="830" cy="574" r="10"/><circle cx="830" cy="600" r="10"/><circle cx="830" cy="626" r="10"/><circle cx="830" cy="652" r="10"/></g>
+    <g class="nn-node n-32"><circle cx="935" cy="535" r="11"/><circle cx="935" cy="565" r="11"/><circle cx="935" cy="595" r="11"/><circle cx="935" cy="625" r="11"/><circle cx="935" cy="655" r="11"/></g>
+    <g class="nn-node n-96"><circle cx="1065" cy="62" r="11"/><circle cx="1065" cy="113" r="11"/><circle cx="1065" cy="164" r="11"/><circle cx="1065" cy="215" r="11"/><circle cx="1065" cy="266" r="11"/><circle cx="1065" cy="317" r="11"/><circle cx="1065" cy="368" r="11"/><circle cx="1065" cy="419" r="11"/><circle cx="1065" cy="470" r="11"/><circle cx="1065" cy="521" r="11"/><circle cx="1065" cy="572" r="11"/><circle cx="1065" cy="623" r="11"/></g>
+    <g class="nn-node n-cls"><circle cx="1195" cy="82" r="13"/><circle cx="1195" cy="124" r="13"/><circle cx="1195" cy="166" r="13"/><circle cx="1195" cy="208" r="13"/><circle cx="1195" cy="250" r="13"/><circle cx="1195" cy="292" r="13"/><circle cx="1195" cy="334" r="13"/></g>
+    <g class="nn-node n-pose"><circle cx="1195" cy="450" r="13"/><circle cx="1195" cy="505" r="13"/></g>
+    <text class="nn-out" x="1219" y="87">15 mL tube</text>
+    <text class="nn-out" x="1219" y="129">50 mL tube</text>
+    <text class="nn-out" x="1219" y="171">100 mL bottle</text>
+    <text class="nn-out" x="1219" y="213">250 mL bottle</text>
+    <text class="nn-out" x="1219" y="255">cryovial</text>
+    <text class="nn-out" x="1219" y="297">other</text>
+    <text class="nn-out" x="1219" y="339">empty</text>
+    <text class="nn-out" x="1219" y="455">standing</text>
+    <text class="nn-out" x="1219" y="510">lying</text>
+    <text class="nn-q q-cls" x="1181" y="44">What is it? (7)</text>
+    <text class="nn-q q-pose" x="1181" y="412">How does it lie? (2)</text>
+    <text class="nn-name" x="830" y="401">Summary: 128 values</text>
+    <text class="nn-det" x="830" y="419">average and max of each pattern</text>
+    <text class="nn-det end" x="808" y="556">6 size measures</text>
+    <text class="nn-det end" x="808" y="578">(height, length,</text>
+    <text class="nn-det end" x="808" y="600">width, area)</text>
+    <text class="nn-name" x="935" y="691">32</text>
+    <text class="nn-name" x="1065" y="659">Combined: 96</text>
+  </svg>
+  </div>
+  <p class="nn-cap">It names each item and how it lies; fixed rules still decide what the robot&nbsp;does.</p>
+</figure>
+</section>
+
+<section id="results" class="sec" aria-labelledby="results-title">
+<h2 id="results-title">Test Results</h2>
+<div class="app-choice item-choice" role="group" aria-label="Choose an item type">
+  <button type="button" class="app-btn" data-app="tubes" aria-pressed="true" aria-controls="res-tubes"><b>Falcon Tubes</b><span>15 and 50&nbsp;mL</span></button>
+  <button type="button" class="app-btn" data-app="bottles" aria-pressed="false" aria-controls="res-bottles"><b>Media Bottles</b><span>100 and 250&nbsp;mL</span></button>
+  <button type="button" class="app-btn" data-app="cryo" aria-pressed="false" aria-controls="res-cryo"><b>Cryovials</b><span>2&nbsp;mL</span></button>
+</div>
+<div class="item-block" id="res-tubes" data-item="tubes" role="region" aria-label="Falcon Tubes">
+<h3 class="subhead sub-item item-h">Falcon Tubes</h3>
+<div class="mpanel mpanel-in res-panel"><div class="pn">
+  <div class="row nums"><div>
+    <div class="strip s4" role="group" aria-label="Falcon Tubes test results">
+      <div class="tile"><p class="num">2000<span class="den">&nbsp;/&nbsp;2000</span></p><p class="lbl">placed correctly</p><p class="sub">1000 of each&nbsp;size</p></div>
+      <div class="tile"><p class="num">0.21<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p></div>
+      <div class="tile"><p class="num">0.68<span class="den">&nbsp;mm</span></p><p class="lbl">worst placement</p><p class="sub">Limit 2&nbsp;mm</p></div>
+      <div class="tile"><p class="num">5.4–6.7<span class="den">&nbsp;s</span></p><p class="lbl">per tube</p><p class="sub">15&nbsp;mL 5.4&nbsp;s · 50&nbsp;mL 6.7&nbsp;s</p></div>
+    </div>
+    <p class="next-main" id="main-test"><strong><span class="nw">Zero failures.</span> <span class="nw">No operator calls,</span> <span class="nw">no robot contact.</span></strong></p>
+  </div></div>
+  <div class="row res-vid"><div>
+    <div class="app-media"><video controls loop muted playsinline preload="none" poster="assets/hero_poster.jpg" width="1920" height="1080" aria-label="One 15 mL job, then one 50 mL job, 10 tubes each, at 2 times speed, in a lab scene"><source src="assets/hero.mp4" type="video/mp4"></video></div>
+  </div></div>
+</div></div>
+</div>
+<div class="item-block v2" id="res-bottles" data-item="bottles" role="region" aria-label="Media Bottles">
+<h3 class="subhead sub-item item-h">Media Bottles</h3>
+<div class="mpanel mpanel-in res-panel"><div class="pn">
+  <div class="row nums"><div>
+    <div class="strip s4" role="group" aria-label="Media Bottles test results">
+      <div class="tile"><p class="num">2000<span class="den">&nbsp;/&nbsp;2000</span></p><p class="lbl">placed correctly</p><p class="sub">1000 of each size</p></div>
+      <div class="tile"><p class="num">0.78<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p></div>
+      <div class="tile"><p class="num">1.72<span class="den">&nbsp;mm</span></p><p class="lbl">worst placement</p><p class="sub">Limit 2&nbsp;mm</p></div>
+      <div class="tile"><p class="num">10.6–12.2<span class="den">&nbsp;s</span></p><p class="lbl">per bottle</p><p class="sub">100&nbsp;mL 10.6&nbsp;s · 250&nbsp;mL 12.2&nbsp;s</p></div>
+    </div>
+    <p class="next-main"><strong><span class="nw">Zero failures.</span> <span class="nw">No operator calls,</span> <span class="nw">no robot contact.</span></strong></p>
+  </div></div>
+  <div class="row res-vid"><div>
+    <div class="app-media"><video controls loop muted playsinline preload="none" poster="assets/bottles_job_poster.png" width="1920" height="1080" aria-label="One 100 mL job, then one 250 mL job, 5 bottles each, carried across the table at 2 times speed, in a lab scene"><source src="assets/bottles_job.mp4" type="video/mp4"></video></div>
+  </div></div>
+</div></div>
+</div>
+<div class="item-block v2" id="res-cryo" data-item="cryo" role="region" aria-label="Cryovials">
+<h3 class="subhead sub-item item-h">Cryovials</h3>
+<div class="mpanel mpanel-in res-panel"><div class="pn">
+  <div class="row nums"><div>
+    <div class="strip s4" role="group" aria-label="Cryovials test results">
+      <div class="tile"><p class="num">1000<span class="den">&nbsp;/&nbsp;1000</span></p><p class="lbl">placed correctly</p></div>
+      <div class="tile"><p class="num">0.19<span class="den">&nbsp;mm</span></p><p class="lbl">mean distance from the target&nbsp;centre</p></div>
+      <div class="tile"><p class="num">1.03<span class="den">&nbsp;mm</span></p><p class="lbl">worst placement</p><p class="sub">Limit 1.5&nbsp;mm</p></div>
+      <div class="tile"><p class="num">7.4<span class="den">&nbsp;s</span></p><p class="lbl">per cryovial</p></div>
+    </div>
+    <p class="next-main"><strong><span class="nw">Zero failures.</span> <span class="nw">No operator calls,</span> <span class="nw">no robot contact.</span></strong></p>
+  </div></div>
+  <div class="row res-vid"><div>
+    <div class="app-media"><video controls loop muted playsinline preload="none" poster="assets/cryo2_job_poster.png" width="1920" height="1080" aria-label="One 2 mL cryovial job, 10 cryovials carried across the table at 2 times speed, in a lab scene"><source src="assets/cryo2_job.mp4" type="video/mp4"></video></div>
+  </div></div>
+</div></div>
+</div>
+
+</section>
+
+<section id="setup" class="sec">
+<h2>Test Setup</h2>
+<p class="takeaway"><strong>Set up once, your way.</strong> Place racks and plates on any marked spot within the robot’s reach; on 15 random layouts, every item reached its slot. Every pick is checked by camera, and if a holder moves, the robot finds it or stops&nbsp;safely.</p>
+<div class="chart-fig lay" id="layouts" role="region" aria-roledescription="carousel" aria-label="Layouts drawn at random">
+  <div class="lay-track" tabindex="0">
+    <figure class="lay-slide" role="group" aria-roledescription="slide" aria-label="1 of 3">
+      <img src="assets/overview_row_1600.jpg" width="1600" height="900" loading="lazy" alt="A lab bench with the robot arm at rest. In front, a row of six full holders: a rack of 2 mL cryovials at each end, and between them a rack of 15 mL tubes with orange caps, a rack of 50 mL tubes with blue caps, a plate of 100 mL media bottles and a plate of 250 mL media bottles. Behind, on the far side of the robot, a matching row of the same six holders, empty.">
+      <figcaption>Everything the robot handles: full holders in front, empty ones behind</figcaption>
+    </figure>
+    <figure class="lay-slide" role="group" aria-roledescription="slide" aria-label="2 of 3">
+      <img src="assets/bottle_layout_1600.jpg" width="1600" height="900" loading="lazy" alt="The robot carries a 250 mL media bottle across the bench. Bottle plates and cryovial racks stand in places drawn at random: 100 mL bottles on a plate at the front right, 250 mL bottles on plates at the back left and on the right, and an empty plate at the front.">
+      <figcaption>250&nbsp;mL bottles, plates in a layout drawn at random</figcaption>
+    </figure>
+    <figure class="lay-slide" role="group" aria-roledescription="slide" aria-label="3 of 3">
+      <img src="assets/cryo_layout_1600.jpg" width="1600" height="900" loading="lazy" alt="The robot holds a 2 mL cryovial above the bench. Two cryovial racks stand in places drawn at random, at the front and on the right, with the bottle plates around them.">
+      <figcaption>2&nbsp;mL cryovials, racks in a layout drawn at random</figcaption>
+    </figure>
+  </div>
+  <div class="lay-nav" hidden>
+    <button type="button" class="lay-btn" data-step="-1" aria-label="Previous layout">‹</button>
+    <div class="lay-dots"><button type="button" class="lay-dot" aria-label="Layout 1"></button><button type="button" class="lay-dot" aria-label="Layout 2"></button><button type="button" class="lay-dot" aria-label="Layout 3"></button></div>
+    <button type="button" class="lay-btn" data-step="1" aria-label="Next layout">›</button>
+  </div>
+</div>
+<details class="components">
+<summary>Components of the Test</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Components of the test">
+<table class="comp-table">
+  <caption>Components of the test</caption>
+  <thead><tr><th scope="col">Part</th><th scope="col">Model</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Robot</th><td>Universal Robots UR5e</td></tr>
+    <tr><th scope="row">Gripper</th><td>Robotiq <span class="nw">2F-85</span></td></tr>
+    <tr><th scope="row">Overhead Camera</th><td>Depth camera (RGB-D), 1.6&nbsp;m above the bench</td></tr>
+    <tr><th scope="row">Corner Camera</th><td>Intel RealSense D455 (bottle and cryovial tests)</td></tr>
+    <tr><th scope="row">Operator Screen</th><td>Our application, designed for the UR5e teach pendant</td></tr>
+    <tr><th scope="row">15&nbsp;mL Tube</th><td>Corning Falcon, 15&nbsp;mL</td></tr>
+    <tr><th scope="row">50&nbsp;mL Tube</th><td>Corning Falcon, 50&nbsp;mL</td></tr>
+    <tr><th scope="row">100&nbsp;mL Bottle</th><td>DWK DURAN Original GL&nbsp;45, 100&nbsp;mL (218012409)</td></tr>
+    <tr><th scope="row">250&nbsp;mL Bottle</th><td>DWK DURAN Original GL&nbsp;45, 250&nbsp;mL</td></tr>
+    <tr><th scope="row">2&nbsp;mL Cryovial</th><td>Corning 430659</td></tr>
+    <tr><th scope="row">Tube Racks</th><td>Generic racks: 4&nbsp;×&nbsp;6 for 15&nbsp;mL, 3&nbsp;×&nbsp;4 for 50&nbsp;mL</td></tr>
+    <tr><th scope="row">Bottle Plates</th><td>Our own design</td></tr>
+    <tr><th scope="row">Cryovial Rack</th><td>Alpaqua A000280, 24 positions, SBS footprint</td></tr>
+    <tr><th scope="row">Control Software</th><td>Our own: motion, checks and recovery</td></tr>
+    <tr><th scope="row">Simulator</th><td>MuJoCo 3.8.1</td></tr>
+  </tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section id="supervision" class="sec">
+<h2>The Control System</h2>
+<p class="takeaway">Planning and arm control on top, sensing and checks below, and the decisions that connect them.</p>
+<figure class="chart-fig diagram">
+  <h3 class="fig-title">System Overview</h3>
+  <div class="fig-body">
+<svg class="arch-svg sys-svg" viewBox="0 0 1130 565" role="img" aria-labelledby="arch-title arch-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="arch-title">The System</title>
+  <desc id="arch-desc">Top row, the robot cell, left to right: the cell plan (the operator’s layout, slots, job list) feeds the task controller (pick, lift, carry, lower, release, next item), which feeds the motion planner (collision-checked paths, IK), then arm control (joint PD servos, gravity feed-forward, gripper), which sends commands to the robot, holders and items (UR5e arm with Robotiq 2F-85 gripper; racks, plates; Falcon tubes and bottles of different sizes, and cryovials). Below the robot, robot signals (finger gap, grip force, joint torques); below the racks, vision: the overhead and corner depth cameras, which see the slots, the caps and the holder positions. Both feed the eight checks on the bottom row: source, grasp, hold, destination, lower, release, seated and gripper force. Vision also feeds the AI agent, on the bottom row below it, which helps find a moved bottle plate and was tested on identifying every holder and item and flagging what is out of place; it never decides alone, and its report goes to “Combine checks”. The checks feed “Combine checks” too, which puts the gripper and joint signals first: the camera and the AI can stop a step, never approve one. It feeds the log, where every check is recorded and each record is linked to the one before. The log feeds “Decide”, which lets the robot move on only when the checks allow it (continue or halt). “Decide” passes to recovery (skip, regrasp, re-seat, find the holder, or call the operator), which sends skip and return decisions to the task controller and corrections to the motion planner, and passes to the operator, who picks the job, gets the report and helps when needed.</desc>
+  <defs><marker id="sys-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arrow-head"/></marker></defs>
+  <rect class="canvas" width="1130" height="565"/>
+  <rect class="neutral" x="60" y="20" width="150" height="110" rx="9"/>
+  <text class="title" x="135" y="59">Cell Plan</text>
+  <text class="detail" x="135" y="81">The operator’s layout,</text>
+  <text class="detail" x="135" y="99">slots, job list</text>
+  <rect class="neutral" x="232" y="20" width="150" height="110" rx="9"/>
+  <text class="title" x="307" y="50">Task Controller</text>
+  <text class="detail" x="307" y="72">pick · lift · carry</text>
+  <text class="detail" x="307" y="90">lower · release</text>
+  <text class="detail" x="307" y="108">next item</text>
+  <rect class="neutral" x="404" y="20" width="150" height="110" rx="9"/>
+  <text class="title" x="479" y="59">Motion Planner</text>
+  <text class="detail" x="479" y="81">Collision-checked</text>
+  <text class="detail" x="479" y="99">paths, IK</text>
+  <rect class="neutral" x="576" y="20" width="150" height="110" rx="9"/>
+  <text class="title" x="651" y="50">Arm Control</text>
+  <text class="detail" x="651" y="72">Joint PD servos,</text>
+  <text class="detail" x="651" y="90">gravity feed-forward,</text>
+  <text class="detail" x="651" y="108">gripper</text>
+  <rect class="evidence" x="748" y="20" width="322" height="110" rx="9"/>
+  <text class="title" x="909" y="50">Robot, Holders and Items</text>
+  <text class="detail" x="909" y="72">UR5e arm with Robotiq 2F-85 gripper;</text>
+  <text class="detail" x="909" y="90">racks, plates; Falcon tubes and bottles</text>
+  <text class="detail" x="909" y="108">of different sizes, and cryovials</text>
+  <rect class="guard" x="60" y="200" width="322" height="110" rx="9"/>
+  <text class="title" x="221" y="239">Decide</text>
+  <text class="detail" x="221" y="261">Lets the robot move on</text>
+  <text class="detail" x="221" y="279">only when the checks allow it</text>
+  <rect class="guard" x="404" y="200" width="150" height="110" rx="9"/>
+  <text class="title" x="479" y="230">Recovery</text>
+  <text class="detail" x="479" y="252">Skip, regrasp, re-seat,</text>
+  <text class="detail" x="479" y="270">find the holder, or</text>
+  <text class="detail" x="479" y="288">call the operator</text>
+  <rect class="optional" x="576" y="200" width="150" height="110" rx="9"/>
+  <text class="title" x="651" y="230">Operator</text>
+  <text class="detail" x="651" y="252">Picks the job, gets</text>
+  <text class="detail" x="651" y="270">the report, helps</text>
+  <text class="detail" x="651" y="288">when needed</text>
+  <rect class="evidence" x="748" y="200" width="150" height="110" rx="9"/>
+  <text class="title" x="823" y="239">Robot Signals</text>
+  <text class="detail" x="823" y="261">Finger gap, grip force,</text>
+  <text class="detail" x="823" y="279">joint torques</text>
+  <rect class="evidence" x="920" y="200" width="150" height="110" rx="9"/>
+  <text class="title" x="995" y="230">Vision</text>
+  <text class="detail" x="995" y="252">Overhead and corner</text>
+  <text class="detail" x="995" y="270">depth cameras: slots,</text>
+  <text class="detail" x="995" y="288">caps, holder positions</text>
+  <rect class="evidence" x="60" y="380" width="322" height="130" rx="9"/>
+  <text class="title" x="221" y="429">Log</text>
+  <text class="detail" x="221" y="451">Every check recorded,</text>
+  <text class="detail" x="221" y="469">each record linked to the one before</text>
+  <rect class="evidence" x="404" y="380" width="150" height="130" rx="9"/>
+  <text class="title" x="479" y="420">Combine Checks</text>
+  <text class="detail" x="479" y="442">Gripper and joints first;</text>
+  <text class="detail" x="479" y="460">camera and AI can stop</text>
+  <text class="detail" x="479" y="478">a step, never approve one</text>
+  <rect class="evidence" x="576" y="380" width="322" height="130" rx="9"/>
+  <text class="title" x="737" y="429">Eight Checks</text>
+  <text class="detail" x="737" y="451">source · grasp · hold · destination</text>
+  <text class="detail" x="737" y="469">lower · release · seated · gripper force</text>
+  <rect class="evidence" x="920" y="380" width="150" height="130" rx="9"/>
+  <text class="title" x="995" y="400">AI Agent</text>
+  <text class="detail" x="995" y="420">Helps find a moved</text>
+  <text class="detail" x="995" y="436">bottle plate. Tested on</text>
+  <text class="detail" x="995" y="452">identifying every item</text>
+  <text class="detail" x="995" y="468">and flagging what is</text>
+  <text class="detail" x="995" y="484">out of place.</text>
+  <text class="detail" x="995" y="500">Never decides alone.</text>
+  <path class="flow" d="M210 75H228" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M382 75H400" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M554 75H572" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M726 75H744" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="737" y="13" text-anchor="middle">commands</text>
+  <path class="flow" d="M823 130V196" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M995 130V196" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="1003" y="169" text-anchor="start">camera view</text>
+  <path class="flow" d="M823 310V376" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M1030 310V376" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M945 310V344H870V376" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M995 510V540H479V514" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="737" y="534" text-anchor="middle">report</text>
+  <path class="flow" d="M576 445H558" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M404 445H386" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M220 380V314" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M382 255H400" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M554 255H572" marker-end="url(#sys-arrow)"/>
+  <path class="flow" d="M262 200V134" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="254" y="169" text-anchor="end">continue / halt</text>
+  <path class="flow" d="M424 200V173H347V134" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="354" y="163" text-anchor="start">skip · return</text>
+  <path class="flow" d="M509 200V134" marker-end="url(#sys-arrow)"/>
+  <text class="lab" x="517" y="155" text-anchor="start">corrections</text>
+</svg>
+  </div>
+  <figcaption><p class="lead"><strong>Why it is safe:</strong> the robot moves on only when every check passes. The camera and the AI can stop a move but never approve one on their own, and the grip and force checks still run if an image is misread. Every check is logged, so each transfer can be traced afterwards.</p></figcaption>
+</figure>
+<details class="components" id="robot-moves"><summary>How the Robot Moves</summary>
+<div class="table-scroll" tabindex="0" role="region" aria-label="How the robot moves">
+<table>
+  <thead><tr><th scope="col">Layer</th><th scope="col">What It Does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Task Sequence</th><td>Approach, grasp, lift, carry, lower, release; each step waits for its checks.</td></tr>
+    <tr><th scope="row">Frames</th><td>Holder and slot positions from the cell plan, corrected by the camera.</td></tr>
+    <tr><th scope="row">Cameras</th><td>Before each job, the overhead camera checks the holders and the slots to be used. During the job, it looks at each slot before the pick and checks each item is seated after the place. The corner camera helps when a bottle plate or cryovial rack has moved.</td></tr>
+    <tr><th scope="row">AI Agent</th><td>Helps find a moved bottle plate. It was also tested on identifying every holder and item from both cameras and flagging anything out of place. It only advises: fixed rules decide every move.</td></tr>
+    <tr><th scope="row">Kinematics</th><td>Joint angles to gripper pose and back, within the joint limits.</td></tr>
+    <tr><th scope="row">Path Planning</th><td>Collision-checked paths around every holder, item and the table; carries across the table on a route clear of every holder; straight-line moves near the slots.</td></tr>
+    <tr><th scope="row">Trajectory</th><td>Smooth, speed-limited motion (at most 3.0&nbsp;rad/s per joint), with a gentler pace for the heavier media bottles; slow, force-watched lowering.</td></tr>
+    <tr><th scope="row">Joint Control</th><td>Position servos with gravity compensation; the arm settles before each grasp and release.</td></tr>
+  </tbody>
+</table>
+</div>
+</details>
+<section class="cpanel checks-sec" id="checks" aria-labelledby="checks-title"><h3 class="subhead" id="checks-title">Eight Checks per Transfer</h3>
+<div class="pn">
+  <div class="row"><ol class="boxes b4" aria-label="Checks 01 to 04">
+      <li><span class="k">01</span><h4>Source</h4><p class="q">The right item is in the slot</p></li>
+      <li><span class="k">02</span><h4>Grasp</h4><p class="q">The fingers closed on the cap</p></li>
+      <li><span class="k">03</span><h4>Hold</h4><p class="q">The item is still in the hand, all the&nbsp;way</p></li>
+      <li><span class="k">04</span><h4>Destination</h4><p class="q">The target slot is free</p></li>
+  </ol></div>
+  <div class="row"><ol class="boxes b4" start="5" aria-label="Checks 05 to 08">
+      <li><span class="k">05</span><h4>Lower</h4><p class="q">Nothing is pushing back on the way&nbsp;down</p></li>
+      <li><span class="k">06</span><h4>Release</h4><p class="q">It’s safe to open the fingers</p></li>
+      <li><span class="k">07</span><h4>Seated</h4><p class="q">The item is upright and fully&nbsp;seated</p></li>
+      <li><span class="k">08</span><h4>Grip Force</h4><p class="q">The grip hasn’t weakened</p></li>
+  </ol></div>
+  <div class="row ft"><div>The robot moves on only when these checks pass; any failed check stops the move until it is resolved.</div></div>
+</div>
+</section>
+</section>
+
+<section id="deployment" class="sec">
+<h2>Built for Deployment</h2>
+<p class="takeaway" id="dep-steps-title">Five steps from order to a running cell.</p>
+<div class="cpanel dep-panel"><div class="pn">
+  <div class="row"><div><ol class="boxes b5 dep-steps5" aria-labelledby="dep-steps-title">
+  <li><span class="k">01</span><h4>Choose Your Items</h4><p class="q">Tubes, bottles or cryovials: all three are ready.</p></li>
+  <li><span class="k">02</span><h4>We Install</h4><p class="q">A standard UR5e arm, Robotiq gripper and two depth cameras.</p></li>
+  <li><span class="k">03</span><h4>We Tune</h4><p class="q">Robot, camera and speed set for your bench.</p></li>
+  <li><span class="k">04</span><h4>We Prove It</h4><p class="q">Placement accuracy confirmed in your cell before handover.</p></li>
+  <li><span class="k">05</span><h4>You Press Start</h4><p class="q">Pick a job, press Start, get a report. Problems are fixed, or the operator is called.</p></li>
+</ol>
+<p class="dep-safe"><strong>Safe by design:</strong> every safety decision is a fixed rule, and no AI decides safety. After a stop with an item in the gripper, the arm stays locked until the operator confirms the area is clear. A safety assessment is part of every installation.</p></div></div>
+</div></div>
+</section>
+
+</main>
+<footer class="article-footer"><p>© 2026 <a class="person" href="https://www.linkedin.com/in/mohsen-naman" target="_blank" rel="noopener" aria-label="Mohsen Naman on LinkedIn (opens in a new tab)">Mohsen Naman</a></p></footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  var root=document.documentElement;
+  // Each chooser works on its own (owner): the top card, Handling Problems and Test Results.
+  function show(scope, key){
+    scope.querySelectorAll('.app-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-app')===key?'true':'false'); });
+    scope.querySelectorAll('[data-item]').forEach(function(el){
+      var on=el.getAttribute('data-item')===key;
+      el.hidden=!on;
+      el.querySelectorAll('video').forEach(function(v){ if(!on && !v.paused) v.pause(); });
+    });
+  }
+  var scopes=[document.getElementById('apps'),document.getElementById('results')];
+  scopes.forEach(function(sc){
+    sc.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.app-btn'); if(b&&sc.contains(b)) show(sc, b.getAttribute('data-app')); });
+  });
+  document.querySelectorAll('.clips-item').forEach(function(box){
+    var tabs=[].slice.call(box.querySelectorAll('[role="tab"]')), panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'));});
+    box.querySelector('.chooser').hidden=false; box.classList.add('chooser-on');
+    panels.forEach(function(p,i){ p.setAttribute('role','tabpanel'); p.setAttribute('aria-labelledby',tabs[i].id); p.tabIndex=0; });
+    function choose(i,focus){ tabs.forEach(function(t,j){ var on=j===i; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; panels[j].hidden=!on; }); if(focus) tabs[i].focus(); }
+    tabs.forEach(function(t,i){
+      t.addEventListener('click',function(){ choose(i,false); });
+      t.addEventListener('keydown',function(e){ var st={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key], n=null;
+        if(st) n=(i+st+tabs.length)%tabs.length; if(e.key==='Home') n=0; if(e.key==='End') n=tabs.length-1;
+        if(n!==null){ e.preventDefault(); choose(n,true); } });
+    });
+    choose(0,false);
+  });
+  root.classList.add('js-items');
+  scopes.forEach(function(sc){ show(sc,'tubes'); });
+  // Same size whichever item is chosen (owner): each tile and card takes the height of the
+  // tallest one in the same place for the other items, so the panels under the chooser match.
+  var EQ=['.res-panel .strip .tile','.boxes li','.ww-bars tbody tr'];
+  function equalize(){
+    [document.getElementById('results')].forEach(function(sc){
+      var blocks=[].slice.call(sc.querySelectorAll('.item-block[data-item]')), was=blocks.map(function(b){return b.hidden;});
+      blocks.forEach(function(b){ b.hidden=false; });
+      EQ.forEach(function(sel){
+        var groups={}, els=[];
+        blocks.forEach(function(b){ var list=[].slice.call(b.querySelectorAll(sel)); list.forEach(function(el,i){ el.style.minHeight=''; el.style.height=''; var k=list.length+'|'+i; (groups[k]=groups[k]||[]).push(el); els.push(el); }); });
+        var hs=els.map(function(el){ return el.getBoundingClientRect().height; }), max={};
+        els.forEach(function(el,i){ var k=Object.keys(groups).filter(function(g){ return groups[g].indexOf(el)>=0; })[0]; max[k]=Math.max(max[k]||0,hs[i]); });
+        Object.keys(groups).forEach(function(k){ if(groups[k].length>1) groups[k].forEach(function(el){ el.style[el.tagName==='TR'?'height':'minHeight']=Math.ceil(max[k])+'px'; }); });
+      });
+      blocks.forEach(function(b,i){ b.hidden=was[i]; });
+    });
+  }
+  equalize();
+  var t; window.addEventListener('resize',function(){ clearTimeout(t); t=setTimeout(equalize,100); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(equalize);
+})();
+// Handling Problems: count up to 340 and fill the bars once, when the panel scrolls into view.
+(function(){
+  var v=document.getElementById('hp-viz'); if(!v) return;
+  if(!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var big=v.querySelector('.hp-big'), to=+big.getAttribute('data-to');
+  v.classList.add('anim'); big.textContent='0';
+  var io=new IntersectionObserver(function(es){
+    if(!es.some(function(e){ return e.isIntersecting; })) return;
+    io.disconnect(); v.classList.add('go');
+    var t0=null, D=1200;
+    function step(t){ if(t0===null) t0=t; var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3);
+      big.textContent=String(Math.round(to*e)); if(k<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  },{threshold:0.35});
+  io.observe(v);
+})();
+// Layout slider (A148): buttons, dots, arrow keys; swiping uses the track's own scroll snap.
+(function(){
+  var box=document.getElementById('layouts'); if(!box) return;
+  var track=box.querySelector('.lay-track'), slides=[].slice.call(box.querySelectorAll('.lay-slide')), dots=[].slice.call(box.querySelectorAll('.lay-dot')), cur=0;
+  box.querySelector('.lay-nav').hidden=false;
+  function mark(i){ cur=i; dots.forEach(function(d,j){ d.setAttribute('aria-current', j===i?'true':'false'); }); slides.forEach(function(sl,j){ sl.setAttribute('aria-hidden', j===i?'false':'true'); }); }
+  function go(i){ i=(i+slides.length)%slides.length; track.scrollTo({left:i*track.clientWidth}); mark(i); }
+  box.querySelectorAll('.lay-btn').forEach(function(b){ b.addEventListener('click',function(){ go(cur+ +b.getAttribute('data-step')); }); });
+  dots.forEach(function(d,i){ d.addEventListener('click',function(){ go(i); }); });
+  track.addEventListener('keydown',function(e){ var st={ArrowRight:1,ArrowLeft:-1}[e.key]; if(st){ e.preventDefault(); go(cur+st); } else if(e.key==='Home'){ e.preventDefault(); go(0); } else if(e.key==='End'){ e.preventDefault(); go(slides.length-1); } });
+  var t; track.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(function(){ var i=Math.round(track.scrollLeft/Math.max(1,track.clientWidth)); if(i!==cur) mark(i); },80); },{passive:true});
+  window.addEventListener('resize',function(){ track.scrollTo({left:cur*track.clientWidth,behavior:'auto'}); });
+  mark(0);
+})();
+</script>
+</body></html>
